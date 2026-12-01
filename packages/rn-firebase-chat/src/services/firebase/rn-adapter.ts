@@ -19,7 +19,15 @@ import {
   serverTimestamp,
   increment,
   Timestamp,
-  FirebaseFirestoreTypes,
+} from '@react-native-firebase/firestore';
+import type {
+  DocumentData,
+  CollectionReference,
+  DocumentReference,
+  DocumentSnapshot as FsDocumentSnapshot,
+  QueryDocumentSnapshot as FsQueryDocumentSnapshot,
+  QuerySnapshot as FsQuerySnapshot,
+  Query,
 } from '@react-native-firebase/firestore';
 import type {
   CollectionRef,
@@ -32,13 +40,13 @@ import type {
   QuerySnapshot,
 } from '@saigontechnology/firebase-chat-shared';
 
-type RNData = FirebaseFirestoreTypes.DocumentData;
-type RNCollRef = FirebaseFirestoreTypes.CollectionReference<RNData>;
-type RNDocRef = FirebaseFirestoreTypes.DocumentReference<RNData>;
-type RNDocSnap = FirebaseFirestoreTypes.DocumentSnapshot<RNData>;
-type RNQueryDocSnap = FirebaseFirestoreTypes.QueryDocumentSnapshot<RNData>;
-type RNQuerySnap = FirebaseFirestoreTypes.QuerySnapshot<RNData>;
-type RNQuery = FirebaseFirestoreTypes.Query<RNData>;
+type RNData = DocumentData;
+type RNCollRef = CollectionReference<RNData>;
+type RNDocRef = DocumentReference<RNData>;
+type RNDocSnap = FsDocumentSnapshot<RNData>;
+type RNQueryDocSnap = FsQueryDocumentSnapshot<RNData>;
+type RNQuerySnap = FsQuerySnapshot<RNData>;
+type RNQuery = Query<RNData>;
 
 const NATIVE_CURSOR = Symbol('rn-firestore-native-cursor');
 

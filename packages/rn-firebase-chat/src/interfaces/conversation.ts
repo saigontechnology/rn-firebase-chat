@@ -1,7 +1,10 @@
 /**
  * Created by NL on 6/27/23.
  */
-import type { FirebaseFirestoreTypes } from '@react-native-firebase/firestore';
+import type {
+  CollectionReference,
+  DocumentReference,
+} from '@react-native-firebase/firestore';
 import type { BaseEntity } from './base';
 import type { LatestMessageProps, MessageProps } from './message';
 
@@ -14,7 +17,7 @@ export {
 } from '@saigontechnology/firebase-chat-shared';
 
 export interface MemberProps {
-  [userId: string]: FirebaseFirestoreTypes.DocumentReference;
+  [userId: string]: DocumentReference;
 }
 
 /** updatedAt is either a resolved ms timestamp or an opaque server-timestamp sentinel. */
@@ -32,5 +35,5 @@ export interface ConversationProps extends BaseEntity {
 export interface ConversationData {
   unRead?: Record<string, number | string>;
   typing?: Record<string, number>;
-  messages?: FirebaseFirestoreTypes.CollectionReference<MessageProps>;
+  messages?: CollectionReference<MessageProps>;
 }

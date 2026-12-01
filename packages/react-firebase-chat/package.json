@@ -84,7 +84,7 @@
     "@types/react-dom": "^18.3.7",
     "@tailwindcss/postcss": "^4",
     "autoprefixer": "^10.4.16",
-    "firebase": "^10.14.1",
+    "firebase": "^13.4.0",
     "framer-motion": "^11.18.2",
     "postcss": "^8.4.32",
     "postcss-cli": "^11.0.0",

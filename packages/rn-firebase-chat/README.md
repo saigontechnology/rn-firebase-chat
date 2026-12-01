@@ -16,6 +16,12 @@ npm install rn-firebase-chat @react-native-firebase/app @react-native-firebase/f
 yarn add rn-firebase-chat @react-native-firebase/app @react-native-firebase/firestore @react-native-firebase/storage randomcolor react-native-aes-crypto react-native-gifted-chat react-native-keyboard-controller
 ```
 
+### Requirements
+
+- React Native Firebase **27+** (`@react-native-firebase/app`, `firestore`, `storage`), which needs the New Architecture.
+- iOS: RNFB 27 installs the Firebase SDK through Swift Package Manager, so the Podfile must use `use_frameworks! :linkage => :dynamic` (Expo: `ios.useFrameworks: 'dynamic'` in `expo-build-properties`).
+- Android: minSdk 24, Kotlin 2.4 (the version RNFB 27 builds with) and the Firebase Android BoM 35.
+
 If you're using Expo, please follow the dedicated setup guide to configure `plugins` in your `app.config.ts` and add Firebase files for Android and iOS:
 
 - See: [Expo Configuration Guide](./README.expo.md)

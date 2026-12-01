@@ -3,7 +3,9 @@ import type {
   UploadResult,
   StorageFile,
 } from '@saigontechnology/firebase-chat-shared';
-import type { FirebaseStorageTypes } from '@react-native-firebase/storage';
+import type * as RNFirebaseStorage from '@react-native-firebase/storage';
+
+type StorageModule = typeof RNFirebaseStorage;
 
 /**
  * Firebase Storage implementation of StorageProvider.
@@ -17,16 +19,16 @@ import type { FirebaseStorageTypes } from '@react-native-firebase/storage';
  * ```
  */
 export class FirebaseStorageProvider implements StorageProvider {
-  private storage: () => FirebaseStorageTypes.Module;
+  private storage: StorageModule;
 
   constructor() {
     try {
       // Indirection prevents bundlers (esbuild/Rollup) from statically resolving
       // this RN-only package, which would break web builds.
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
+
       const dynamicRequire = require;
       const storageModule = dynamicRequire('@react-native-firebase/storage');
-      this.storage = storageModule.default;
+      this.storage = storageModule as StorageModule;
     } catch {
       throw new Error(
         'FirebaseStorageProvider requires @react-native-firebase/storage. ' +
@@ -39,23 +41,25 @@ export class FirebaseStorageProvider implements StorageProvider {
     localPath: string,
     remotePath: string
   ): Promise<UploadResult> {
-    const storageRef = this.storage().ref(remotePath);
-    await storageRef.putFile(localPath);
-    const downloadUrl = await storageRef.getDownloadURL();
+    const { getStorage, ref, putFile, getDownloadURL } = this.storage;
+    const storageRef = ref(getStorage(), remotePath);
+    await putFile(storageRef, localPath);
+    const downloadUrl = await getDownloadURL(storageRef);
     return { downloadUrl, fullPath: remotePath };
   }
 
   async getDownloadUrl(remotePath: string): Promise<string> {
-    return this.storage().ref(remotePath).getDownloadURL();
+    const { getStorage, ref, getDownloadURL } = this.storage;
+    return getDownloadURL(ref(getStorage(), remotePath));
   }
 
   async listFiles(directoryPath: string): Promise<StorageFile[]> {
-    const listRef = this.storage().ref(directoryPath);
-    const result = await listRef.listAll();
+    const { getStorage, ref, listAll, getDownloadURL } = this.storage;
+    const result = await listAll(ref(getStorage(), directoryPath));
     const files: StorageFile[] = await Promise.all(
-      result.items.map(async (fileRef: FirebaseStorageTypes.Reference) => ({
+      result.items.map(async (fileRef) => ({
         name: fileRef.name,
-        downloadUrl: await fileRef.getDownloadURL(),
+        downloadUrl: await getDownloadURL(fileRef),
       }))
     );
     return files;

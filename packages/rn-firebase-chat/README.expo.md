@@ -38,7 +38,7 @@ const config: ExpoConfig = {
       'expo-build-properties',
       {
         ios: {
-          useFrameworks: 'static',
+          useFrameworks: 'dynamic',
         },
       },
     ],
@@ -71,7 +71,7 @@ export default config;
 ```
 
 Notes:
-- `expo-build-properties` is required for `ios.useFrameworks = "static"` to support some native modules.
+- `expo-build-properties` is required for `ios.useFrameworks = "dynamic"`: React Native Firebase 27+ installs the Firebase iOS SDK through Swift Package Manager, which only links with dynamic frameworks.
 - `@react-native-firebase/app` config enables Firebase auto-configuration.
 - `react-native-video` and `react-native-vision-camera` require native configuration when prebuilding.
 - `buildReactNativeFromSource: true` is required to fix Firebase build issues with non-modular headers.
@@ -117,7 +117,7 @@ If you encounter this error during iOS build:
   'expo-build-properties',
   {
     ios: {
-      useFrameworks: 'static',
+      useFrameworks: 'dynamic',
       buildReactNativeFromSource: true, // Add this line
     },
   },
