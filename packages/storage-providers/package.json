@@ -49,7 +49,7 @@
     "typescript-eslint": "^8.0.0"
   },
   "peerDependencies": {
-    "@react-native-firebase/storage": "*",
+    "@react-native-firebase/storage": ">=27.0.0",
     "firebase": "*",
     "react": "*"
   },

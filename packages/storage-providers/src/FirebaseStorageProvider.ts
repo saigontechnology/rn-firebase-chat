@@ -4,12 +4,13 @@ import type {
   StorageFile,
 } from '@saigontechnology/firebase-chat-shared';
 import type * as RNFirebaseStorage from '@react-native-firebase/storage';
+import { loadRNFirebaseStorage } from './loadRNFirebaseStorage';
 
-type StorageModule = typeof RNFirebaseStorage;
+export type RNFirebaseStorageModule = typeof RNFirebaseStorage;
 
 /**
  * Firebase Storage implementation of StorageProvider.
- * Requires @react-native-firebase/storage to be installed as a peer dependency.
+ * Requires @react-native-firebase/storage (27+) to be installed as a peer dependency.
  *
  * Usage:
  * ```ts
@@ -17,18 +18,23 @@ type StorageModule = typeof RNFirebaseStorage;
  *
  * <ChatProvider storageProvider={new FirebaseStorageProvider()}>
  * ```
+ *
+ * The storage module can also be passed in explicitly:
+ * ```ts
+ * import * as storage from '@react-native-firebase/storage';
+ * new FirebaseStorageProvider(storage);
+ * ```
  */
 export class FirebaseStorageProvider implements StorageProvider {
-  private storage: StorageModule;
+  private storage: RNFirebaseStorageModule;
 
-  constructor() {
+  constructor(storageModule?: RNFirebaseStorageModule) {
+    if (storageModule) {
+      this.storage = storageModule;
+      return;
+    }
     try {
-      // Indirection prevents bundlers (esbuild/Rollup) from statically resolving
-      // this RN-only package, which would break web builds.
-
-      const dynamicRequire = require;
-      const storageModule = dynamicRequire('@react-native-firebase/storage');
-      this.storage = storageModule as StorageModule;
+      this.storage = loadRNFirebaseStorage() as RNFirebaseStorageModule;
     } catch {
       throw new Error(
         'FirebaseStorageProvider requires @react-native-firebase/storage. ' +
@@ -37,25 +43,35 @@ export class FirebaseStorageProvider implements StorageProvider {
     }
   }
 
+  /**
+   * Resolves `path` as a child of the bucket root. Going through the root
+   * reference (`ref(parentRef, path)` → `child()`) skips the modular `ref()`
+   * URL check, which runs `decodeURIComponent` on the path and throws on a
+   * stray `%` or redirects `scheme://` paths to `refFromURL`.
+   */
+  private refFor(path: string) {
+    const { getStorage, ref } = this.storage;
+    return ref(ref(getStorage()), path);
+  }
+
   async uploadFile(
     localPath: string,
     remotePath: string
   ): Promise<UploadResult> {
-    const { getStorage, ref, putFile, getDownloadURL } = this.storage;
-    const storageRef = ref(getStorage(), remotePath);
+    const { putFile, getDownloadURL } = this.storage;
+    const storageRef = this.refFor(remotePath);
     await putFile(storageRef, localPath);
     const downloadUrl = await getDownloadURL(storageRef);
     return { downloadUrl, fullPath: remotePath };
   }
 
   async getDownloadUrl(remotePath: string): Promise<string> {
-    const { getStorage, ref, getDownloadURL } = this.storage;
-    return getDownloadURL(ref(getStorage(), remotePath));
+    return this.storage.getDownloadURL(this.refFor(remotePath));
   }
 
   async listFiles(directoryPath: string): Promise<StorageFile[]> {
-    const { getStorage, ref, listAll, getDownloadURL } = this.storage;
-    const result = await listAll(ref(getStorage(), directoryPath));
+    const { listAll, getDownloadURL } = this.storage;
+    const result = await listAll(this.refFor(directoryPath));
     const files: StorageFile[] = await Promise.all(
       result.items.map(async (fileRef) => ({
         name: fileRef.name,

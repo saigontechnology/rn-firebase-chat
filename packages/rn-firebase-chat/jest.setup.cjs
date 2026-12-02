@@ -21,12 +21,14 @@ jest.mock('@react-native-firebase/firestore', () => {
   });
 });
 
-jest.mock('@react-native-firebase/storage', () => {
-  return () => ({
-    ref: jest.fn(),
-    getDownloadURL: jest.fn(),
-  });
-});
+// RNFB 25+ storage is modular-only (no default export).
+jest.mock('@react-native-firebase/storage', () => ({
+  getStorage: jest.fn(() => ({})),
+  ref: jest.fn(),
+  putFile: jest.fn(),
+  getDownloadURL: jest.fn(),
+  listAll: jest.fn(() => Promise.resolve({ items: [] })),
+}));
 
 // Mock react-native-gifted-chat
 jest.mock('react-native-gifted-chat', () => ({
