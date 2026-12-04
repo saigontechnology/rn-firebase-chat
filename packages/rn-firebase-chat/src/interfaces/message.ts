@@ -2,13 +2,13 @@
  * Created by NL on 6/27/23.
  */
 
-import type { FirebaseFirestoreTypes } from '@react-native-firebase/firestore';
+import type { FieldValue } from '@react-native-firebase/firestore';
 import type { IMessage } from 'react-native-gifted-chat';
 import type { BaseEntity } from './base';
 import { type MessageStatus, MessageTypes } from './conversation';
 import type { ReplyToMessage } from '@saigontechnology/firebase-chat-shared';
 
-type TimestampField = number | FirebaseFirestoreTypes.FieldValue;
+type TimestampField = number | FieldValue;
 
 interface LatestMessageProps {
   readBy: {

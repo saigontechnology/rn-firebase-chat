@@ -25,16 +25,11 @@ jest.mock('@react-native-firebase/firestore', () => ({
 }));
 
 jest.mock('@react-native-firebase/storage', () => ({
-  __esModule: true,
-  default: () => ({
-    ref: jest.fn(() => ({
-      putFile: jest.fn(),
-      getDownloadURL: jest.fn(),
-      listAll: jest.fn(() => ({
-        items: [],
-      })),
-    })),
-  }),
+  getStorage: jest.fn(() => ({})),
+  ref: jest.fn(),
+  putFile: jest.fn(),
+  getDownloadURL: jest.fn(),
+  listAll: jest.fn(() => Promise.resolve({ items: [] })),
 }));
 
 jest.mock('react-native-aes-crypto', () => ({

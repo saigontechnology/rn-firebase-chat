@@ -76,8 +76,8 @@
     "@babel/core": "^7.27.7",
     "@commitlint/config-conventional": "^19.8.1",
     "@react-native-community/eslint-config": "^3.2.0",
-    "@react-native-firebase/app": "23.8.8",
-    "@react-native-firebase/firestore": "23.8.8",
+    "@react-native-firebase/app": "27.2.0",
+    "@react-native-firebase/firestore": "27.2.0",
     "@react-native/babel-preset": "^0.85.0",
     "@release-it/conventional-changelog": "^10.0.1",
     "@types/jest": "^30.0.0",
@@ -119,8 +119,8 @@
     "typescript-eslint": "^8.0.0"
   },
   "peerDependencies": {
-    "@react-native-firebase/app": "*",
-    "@react-native-firebase/firestore": "*",
+    "@react-native-firebase/app": ">=27.0.0",
+    "@react-native-firebase/firestore": ">=27.0.0",
     "react": "*",
     "react-dom": "*",
     "react-native": "*",
@@ -154,6 +154,7 @@
     "moduleNameMapper": {
       "^@saigontechnology/firebase-chat-shared/rnProvider$": "<rootDir>/../../packages/shared/src/encryption/rnProvider.ts",
       "^@saigontechnology/firebase-chat-shared$": "<rootDir>/../../packages/shared/src/index.ts",
+      "^@saigontechnology/chat-storage-providers$": "<rootDir>/../../packages/storage-providers/src/index.ts",
       "\\.(css|less|scss|sass)$": "identity-obj-proxy"
     },
     "transformIgnorePatterns": [

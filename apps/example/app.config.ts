@@ -60,7 +60,8 @@ const config: ExpoConfig = {
       'expo-build-properties',
       {
         ios: {
-          useFrameworks: 'static',
+          // RNFB 27 resolves Firebase through SPM, which needs dynamic frameworks
+          useFrameworks: 'dynamic',
           buildReactNativeFromSource: true,
         },
       },

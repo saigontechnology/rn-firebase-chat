@@ -56,7 +56,7 @@ pnpm typecheck                         # TypeScript type-check
 pnpm lint                              # ESLint
 ```
 
-Use `yarn` (v1 classic, v1.22.22) for root-level commands. Use `pnpm` for package-level commands. Node >= 16 required.
+Use `yarn` (v1 classic, v1.22.22) for root-level commands. Use `pnpm` for package-level commands. Node >= 24.12 required (Firebase JS SDK 13 needs it; see `.nvmrc`).
 
 ## Architecture
 

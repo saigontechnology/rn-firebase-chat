@@ -1,7 +1,7 @@
 /**
  * Created by NL on 6/27/23.
  */
-import { FirebaseFirestoreTypes } from '@react-native-firebase/firestore';
+import type { CollectionReference } from '@react-native-firebase/firestore';
 import type { BaseEntity } from './base';
 import type { ConversationProps } from './conversation';
 
@@ -13,5 +13,5 @@ export interface UserProfileProps extends BaseEntity {
   status: 'online' | 'offline';
   updated?: number | object;
   /** RN-specific: Firestore collection reference for the user's conversations. */
-  conversations?: FirebaseFirestoreTypes.CollectionReference<ConversationProps>;
+  conversations?: CollectionReference<ConversationProps>;
 }
