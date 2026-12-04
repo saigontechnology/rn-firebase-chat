@@ -26,6 +26,8 @@ interface CustomBubbleProps {
   unReadSeenMessage?: string;
   messageStatusEnable: boolean;
   customMessageStatus?: (hasUnread: boolean) => React.JSX.Element;
+  /** Extra props for the text bubble; they override the defaults. */
+  bubbleMessageProps?: Partial<BubbleProps<IMessage>>;
 }
 
 /**
@@ -60,6 +62,7 @@ export const CustomBubble: React.FC<CustomBubbleProps> = ({
   unReadSentMessage,
   messageStatusEnable,
   customMessageStatus,
+  bubbleMessageProps,
 }) => {
   const currentMessage = bubbleMessage.currentMessage as
     | MessageProps
@@ -223,6 +226,7 @@ export const CustomBubble: React.FC<CustomBubbleProps> = ({
                   <Time {...timeProps} />
                 </View>
               )}
+              {...bubbleMessageProps}
             />
             {ViewMessageStatus}
           </View>

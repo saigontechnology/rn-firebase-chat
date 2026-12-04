@@ -74,6 +74,16 @@ interface ChatScreenProps extends GiftedChatMessageProps {
   typingTimeoutSeconds?: number;
   messageStatusEnable?: boolean;
   customMessageStatus?: (hasUnread: boolean) => React.JSX.Element;
+  /** Called with the text of every message the user sends, before it is written to Firestore. */
+  onSendMessage?: (text: string) => void;
+  /** Extra props for the default text bubble (ignored when renderBubble is given). */
+  bubbleMessageProps?: Partial<BubbleProps<IMessage>>;
+  /** Disable the send button while a partner is typing. Default: false */
+  disableSendWhenOtherTyping?: boolean;
+  /** Long-press your own unseen message to edit it. Default: true */
+  enableEditMessage?: boolean;
+  /** Swipe a message to reply to it. Default: true */
+  enableReplyMessage?: boolean;
   /** Render prop children to access onSend function */
   children?: RenderChildren;
 }
@@ -94,6 +104,11 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   enableTyping = true,
   typingTimeoutSeconds = DEFAULT_TYPING_TIMEOUT_SECONDS,
   messageStatusEnable = true,
+  onSendMessage,
+  bubbleMessageProps,
+  disableSendWhenOtherTyping = false,
+  enableEditMessage = true,
+  enableReplyMessage = true,
   children,
   ...props
 }) => {
@@ -175,6 +190,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
   const onSend = useCallback(
     async (message: MessageProps | ImagePickerValue) => {
       const msg = message as MessageProps;
+      if (!editingMessage && msg.text) onSendMessage?.(msg.text);
       if (editingMessage) {
         await updateMessage({ ...editingMessage, text: msg.text });
         setEditingMessage(null);
@@ -209,6 +225,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
       replyMessage,
       sendMessageNotification,
       timeoutSendNotify,
+      onSendMessage,
     ]
   );
 
@@ -243,10 +260,20 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
           onSend={onSend}
           {...composeProps}
           {...inputToolbarProps}
+          disableSendButton={
+            inputToolbarProps?.disableSendButton ||
+            (disableSendWhenOtherTyping && isTyping)
+          }
         />
       );
     },
-    [renderComposer, onSend, inputToolbarProps]
+    [
+      renderComposer,
+      onSend,
+      inputToolbarProps,
+      disableSendWhenOtherTyping,
+      isTyping,
+    ]
   );
 
   const renderBubble = (bubble: BubbleProps<IMessage>) => {
@@ -290,6 +317,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         unReadSeenMessage={props.unReadSeenMessage}
         customMessageStatus={props.customMessageStatus}
         messageStatusEnable={messageStatusEnable}
+        bubbleMessageProps={bubbleMessageProps}
       />
     );
   };
@@ -300,6 +328,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
     (_context: unknown, message: MessageProps) => {
       // Only allow editing confirmed messages (Firestore id present), owned by current user, not yet seen
       if (
+        enableEditMessage &&
         message.id &&
         message.user._id === userInfo?.id &&
         message.status !== MessageStatus.seen
@@ -309,7 +338,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         setReplyMessage(null);
       }
     },
-    [userInfo?.id]
+    [userInfo?.id, enableEditMessage]
   );
 
   const renderAccessory = useCallback(() => {
@@ -381,7 +410,7 @@ export const ChatScreen: React.FC<ChatScreenProps> = ({
         }
         reply={{
           swipe: {
-            isEnabled: true,
+            isEnabled: enableReplyMessage,
             direction: 'left',
             onSwipe: setReplyMessage,
           },

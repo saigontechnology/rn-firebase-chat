@@ -7,6 +7,7 @@ import {
   ImageStyle,
   type Insets,
   ImageResizeMode,
+  StyleSheet,
 } from 'react-native';
 
 const defaultHitSlop = {
@@ -28,6 +29,7 @@ export const PressableIcon: React.FC<{
   size?: number;
 }> = ({
   icon,
+  style,
   iconStyle,
   onPress,
   resizeMode = 'contain',
@@ -38,7 +40,14 @@ export const PressableIcon: React.FC<{
     disabled={disabled}
     hitSlop={{ ...defaultHitSlop, ...hitSlop }}
     onPress={onPress}
+    style={[disabled && styles.disabled, style]}
   >
     <Image source={icon} style={iconStyle} resizeMode={resizeMode} />
   </TouchableOpacity>
 );
+
+const styles = StyleSheet.create({
+  disabled: {
+    opacity: 0.5,
+  },
+});

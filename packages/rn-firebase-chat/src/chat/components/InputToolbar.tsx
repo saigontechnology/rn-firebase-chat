@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   View,
   StyleSheet,
@@ -47,6 +47,14 @@ export interface IInputToolbar
   galleryIcon?: string;
   iconSend?: string;
   iconStyle?: StyleProp<ImageStyle>;
+  /** Style of the touchable that wraps the send icon. */
+  iconContainerStyle?: StyleProp<ViewStyle>;
+  /** Disable the send button (it stays visible, dimmed). */
+  disableSendButton?: boolean;
+  /** Show the send button even when the input is empty (it is disabled until there is text). */
+  alwaysShowSendButton?: boolean;
+  /** Render extra buttons inside the composer, after the text input. */
+  renderRightCustomButtons?: () => React.ReactNode;
   renderLeftCustomView?: () => React.ReactNode;
   renderRightCustomView?: () => React.ReactNode;
 }
@@ -64,11 +72,16 @@ const InputToolbar: React.FC<IInputToolbar> = ({
   galleryIcon = ImageURL.gallery,
   iconSend = ImageURL.send,
   iconStyle,
+  iconContainerStyle,
+  disableSendButton = false,
+  alwaysShowSendButton = false,
+  renderRightCustomButtons,
   renderLeftCustomView,
   renderRightCustomView,
   ...props
 }) => {
   const { onSend, text, textInputProps } = props;
+  const scrollRef = useRef<ScrollView>(null);
 
   const handleGalleryPress = async () => {
     const result = await onPressGallery?.();
@@ -108,20 +121,29 @@ const InputToolbar: React.FC<IInputToolbar> = ({
         />
       )}
       <View style={[styles.composeWrapper, composeWrapperStyle]}>
-        <ScrollView scrollEnabled={false}>
+        <ScrollView scrollEnabled={false} ref={scrollRef}>
           <Composer
             text={text}
             textInputProps={{
               ...textInputProps,
               style: [styles.textInput, composerTextInputStyle],
+              onContentSizeChange: (e) => {
+                textInputProps?.onContentSizeChange?.(e);
+                scrollRef.current?.scrollToEnd();
+              },
             }}
           />
         </ScrollView>
+        {renderRightCustomButtons?.()}
       </View>
-      {!!text && (
+      {(alwaysShowSendButton || !!text) && (
         <PressableIcon
+          disabled={!text?.trim() || disableSendButton}
           iconStyle={flattenedIconStyle}
-          onPress={() => onSend?.({ text: text } as MessageProps, true)}
+          style={iconContainerStyle}
+          onPress={() =>
+            !!text?.trim() && onSend?.({ text: text } as MessageProps, true)
+          }
           icon={iconSend}
         />
       )}
@@ -147,6 +169,7 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     paddingRight: 20,
     flexDirection: 'row',
+    alignItems: 'center',
     marginRight: 8,
   },
   textInput: {
