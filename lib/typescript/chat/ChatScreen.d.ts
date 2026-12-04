@@ -1,0 +1,40 @@
+import React from 'react';
+import { type StyleProp, type ViewStyle } from 'react-native';
+import { GiftedChat, type BubbleProps, type IMessage } from 'react-native-gifted-chat';
+import type { CustomConversationInfo, IUserInfo, MessageProps } from '../interfaces';
+import { CustomImageVideoBubbleProps } from './components/bubble';
+import { IInputToolbar } from './components/InputToolbar';
+export type ChatScreenChildrenProps = {
+    onSend: (messages: MessageProps) => Promise<void>;
+};
+type RenderChildren = (props: ChatScreenChildrenProps) => React.ReactNode;
+type GiftedChatMessageProps = Omit<React.ComponentProps<typeof GiftedChat<IMessage>>, 'messages' | 'user'>;
+interface ChatScreenProps extends GiftedChatMessageProps {
+    style?: StyleProp<ViewStyle>;
+    memberIds: string[];
+    partners: IUserInfo[];
+    onStartLoad?: () => void;
+    onLoadEnd?: () => void;
+    maxPageSize?: number;
+    inputToolbarProps?: IInputToolbar;
+    customConversationInfo?: CustomConversationInfo;
+    customImageVideoBubbleProps?: CustomImageVideoBubbleProps;
+    customContainerStyle?: StyleProp<ViewStyle>;
+    customTextStyle?: StyleProp<ViewStyle>;
+    unReadSentMessage?: string;
+    unReadSeenMessage?: string;
+    sendMessageNotification?: () => void;
+    timeoutSendNotify?: number;
+    enableTyping?: boolean;
+    typingTimeoutSeconds?: number;
+    messageStatusEnable?: boolean;
+    customMessageStatus?: (hasUnread: boolean) => React.JSX.Element;
+    onSendMessage?: (text: string) => void;
+    bubbleMessageProps?: Partial<BubbleProps<IMessage>>;
+    disableSendWhenOtherTyping?: boolean;
+    enableEditMessage?: boolean;
+    enableReplyMessage?: boolean;
+    children?: RenderChildren;
+}
+export declare const ChatScreen: React.FC<ChatScreenProps>;
+export {};

@@ -1,0 +1,37 @@
+import { FirestoreServices } from './services/firebase';
+import type { ChatState } from './reducer';
+export { useTypingIndicator, useDebounce, } from '@saigontechnology/firebase-chat-shared';
+declare const useChat: () => {
+    firestoreServices: FirestoreServices;
+    chatState: ChatState;
+    chatDispatch: import("react").Dispatch<import("./reducer").ChatAction>;
+    CustomImageComponent?: React.ComponentType<import("react-native").ImageProps>;
+    userInfo?: import("@saigontechnology/firebase-chat-shared").IUserInfo;
+    memberIds?: string[];
+    blackListWords?: string[];
+    encryptionFuncProps?: import("@saigontechnology/firebase-chat-shared").EncryptionFunctions;
+    prefix?: string;
+    storageProvider?: import("@saigontechnology/firebase-chat-shared").StorageProvider;
+    maxFileSizeBytes?: number;
+    enableEncrypt?: true;
+    encryptionOptions: import("@saigontechnology/firebase-chat-shared").EncryptionOptions;
+    encryptKey?: string;
+} | {
+    firestoreServices: FirestoreServices;
+    chatState: ChatState;
+    chatDispatch: import("react").Dispatch<import("./reducer").ChatAction>;
+    CustomImageComponent?: React.ComponentType<import("react-native").ImageProps>;
+    userInfo?: import("@saigontechnology/firebase-chat-shared").IUserInfo;
+    memberIds?: string[];
+    blackListWords?: string[];
+    encryptionFuncProps?: import("@saigontechnology/firebase-chat-shared").EncryptionFunctions;
+    prefix?: string;
+    storageProvider?: import("@saigontechnology/firebase-chat-shared").StorageProvider;
+    maxFileSizeBytes?: number;
+    enableEncrypt: false;
+    encryptionOptions?: never;
+    encryptKey?: never;
+};
+declare const useChatContext: () => import("./interfaces").IChatContext;
+declare const useChatSelector: <T>(selector: (chatState: ChatState) => T) => T;
+export { useChatContext, useChatSelector, useChat };
